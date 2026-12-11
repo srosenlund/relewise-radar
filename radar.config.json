@@ -1,0 +1,97 @@
+{
+  "radar": "relewise-radar",
+  "repo": "https://github.com/srosenlund/relewise-radar",
+  "defaults": {
+    "frequency": "1d",
+    "processor": "lite"
+  },
+  "competitor_query": "{name} ({domain}), the e-commerce search, product discovery and personalization vendor: product launches and AI features, funding rounds, acquisitions, pricing or packaging changes, notable customer wins or losses, partnerships, leadership changes and layoffs",
+  "competitors": [
+    {
+      "key": "algolia",
+      "name": "Algolia",
+      "domain": "algolia.com"
+    },
+    {
+      "key": "bloomreach",
+      "name": "Bloomreach",
+      "domain": "bloomreach.com"
+    },
+    {
+      "key": "constructor",
+      "name": "Constructor",
+      "domain": "constructor.com"
+    },
+    {
+      "key": "coveo",
+      "name": "Coveo",
+      "domain": "coveo.com"
+    },
+    {
+      "key": "athos",
+      "name": "Athos Commerce",
+      "domain": "athoscommerce.com"
+    },
+    {
+      "key": "nosto",
+      "name": "Nosto",
+      "domain": "nosto.com"
+    },
+    {
+      "key": "doofinder",
+      "name": "Doofinder",
+      "domain": "doofinder.com"
+    },
+    {
+      "key": "clerk",
+      "name": "Clerk.io",
+      "domain": "clerk.io"
+    },
+    {
+      "key": "helloretail",
+      "name": "Hello Retail",
+      "domain": "helloretail.com"
+    },
+    {
+      "key": "voyado",
+      "name": "Voyado",
+      "domain": "voyado.com"
+    },
+    {
+      "key": "lucidworks",
+      "name": "Lucidworks",
+      "domain": "lucidworks.com"
+    },
+    {
+      "key": "factfinder",
+      "name": "FactFinder",
+      "domain": "fact-finder.com"
+    }
+  ],
+  "topics": [
+    {
+      "key": "agentic",
+      "name": "Agentic commerce",
+      "processor": "base",
+      "query": "Agentic commerce and AI shopping assistants affecting e-commerce site search and product discovery: OpenAI Agentic Commerce Protocol and ChatGPT checkout, Google Agent Payments Protocol and Universal Commerce Protocol, Shopify, Perplexity and Amazon shopping agents, MCP servers exposing product catalogs"
+    },
+    {
+      "key": "retailmedia",
+      "name": "Retail media",
+      "processor": "base",
+      "query": "Retail media inside on-site search and product discovery: sponsored products and sponsored listings launches, vendor news (Criteo, Koddi, Topsort, CitrusAd, Kevel), adoption by European and Nordic mid-market retailers, market size forecasts"
+    },
+    {
+      "key": "deals",
+      "name": "Deals & funding",
+      "processor": "base",
+      "query": "Acquisitions, mergers and funding rounds in e-commerce search, product discovery, recommendations, personalization and merchandising software, including private equity and Nordic or European deals"
+    },
+    {
+      "key": "analysts",
+      "name": "Analysts",
+      "processor": "base",
+      "query": "New analyst reports and rankings on commerce search, product discovery and personalization engines from Gartner, Forrester and IDC, such as Magic Quadrant, Wave and MarketScape publications and the vendors named in them"
+    }
+  ]
+}

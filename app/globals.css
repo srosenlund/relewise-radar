@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+/* Design tokens from relewise.com. The brand font, Italian Plate No2 Expanded, is commercial;
+   Archivo at expanded width is the open stand-in. See design/DESIGN.md. */
+@theme inline {
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --color-blue: #3764e4;
+  --color-blue-dark: #2b57d3;
+  --color-ink: #292929;
+  --color-muted: #5f6673;
+  --color-ice: #e6effa;
+  --color-ice-light: #f2f8ff;
+  --color-ice-dark: #c7d7e9;
+  --color-pink: #ffc0d7;
+  --color-yellow: #ffd93b;
+  --color-yellow-light: #fff9e6;
+  --color-green: #53cf78;
+  --color-green-light: #e6f9e9;
+  --color-green-dark: #2a8a47;
+  --color-cream: #e0d5d5;
+  --color-cream-light: #f5f2f2;
+  --shadow-card: 0 6px 24px rgb(55 100 228 / 0.08);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-blue);
+  color: var(--color-ink);
+  font-stretch: 112%;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 700;
+  font-stretch: 120%;
+  letter-spacing: -0.01em;
+}

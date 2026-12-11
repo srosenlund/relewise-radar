@@ -1,0 +1,1 @@
+Today is {today}. Focus on developments from 2024 to {month_year}, newest first. Write a dense English markdown report with dates, figures and an inline source URL for every factual claim. Flag anything uncertain or single-sourced.

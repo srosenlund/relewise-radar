@@ -1,0 +1,1 @@
+Retail media inside on-site search and product discovery 2024-2026: vendors (Criteo, Koddi, Topsort, Citrus Ad/Epsilon, Kevel, Constructor, Bloomreach, Relewise), adoption among mid-market retailers in Europe/Nordics, Shopify retail media, take rates and business models, market size forecasts, and how AI agents/agentic shopping may affect sponsored products.
