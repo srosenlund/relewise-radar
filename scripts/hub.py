@@ -8,7 +8,8 @@ Standard library only.
   python3 scripts/hub.py scan [limit] [--retry]   fetch home pages; note the search vendor and platform they show
                                                   (--retry reads the pages that failed last time again)
   python3 scripts/hub.py profile                  what the customers have in common
-  python3 scripts/hub.py lookalike preview|run    find similar companies with Parallel FindAll (billed; asks first)
+  python3 scripts/hub.py lookalike preview|run [--country Sweden] [--limit 20]
+                                                  find similar companies with Parallel FindAll (billed; asks first)
   python3 scripts/hub.py intent                   copy events from the intent monitors into the hub
   python3 scripts/hub.py score                    fit and intent for every prospect, with the reasons
   python3 scripts/hub.py export <file.json>       the extract the web app reads ("export --sample <file>" for demo data)
@@ -305,12 +306,15 @@ def fit(attrs, p):
 
 # --- lookalike: Parallel FindAll ---
 
-def lookalike(con, mode, yes):
-    L = S["lookalike"]
-    generator, limit = ("preview", 10) if mode == "preview" else (L["generator"], L["match_limit"])
+def lookalike(con, mode, yes, country=None, limit=None):
+    """One FindAll run. A country narrows it to that market, and a limit lowers the number of matches paid for."""
+    # {markets} in the objective and the conditions is the place the run looks in
+    L = json.loads(json.dumps(S["lookalike"]).replace("{markets}", country or S["lookalike"]["markets"]))
+    generator, limit = ("preview", 10) if mode == "preview" else (L["generator"], limit or L["match_limit"])
     fixed, per_match = FINDALL_USD[generator]
     most = fixed + limit * (per_match + TASK_USD[L["enrich_processor"]])
-    customers = con.execute("select name, domain from customers").fetchall()
+    # Customers are not prospects, and the matches of earlier runs are already in the hub.
+    customers = con.execute("select name, domain from customers union select name, domain from prospects where origin = 'findall'").fetchall()
     body = {
         "objective": L["objective"],
         "entity_type": "companies",
@@ -320,7 +324,7 @@ def lookalike(con, mode, yes):
         "exclude_list": [{"name": c["name"], "url": "https://" + c["domain"]} for c in customers],
         "metadata": {"radar": CONFIG["radar"]},
     }
-    print(f"FindAll, generator {generator}, up to {limit} matches, {len(customers)} customers excluded.")
+    print(f"FindAll, generator {generator}, up to {limit} matches, {len(customers)} known companies excluded.")
     print(f"Objective: {L['objective']}")
     print(f"Costs at most ${most:.2f}. A run is billed and cannot be undone.")
     if most > L["max_usd"]:
@@ -353,13 +357,15 @@ def lookalike(con, mode, yes):
         print(f"  {c['name']:<32}{c.get('url', '')}")
     if mode == "run":
         store_matches(con, matches)
-        receipt(con, "findall", "Parallel FindAll", "Companies outside the dataset that match the customer profile", len(matches), cost)
+        before = con.execute("select rows, cost_usd from sources where key = 'findall'").fetchone() or (0, 0)
+        receipt(con, "findall", "Parallel FindAll", "Companies outside the dataset that match the customer profile",
+                before[0] + len(matches), before[1] + cost)  # all runs together
         con.commit()
     print(f"{len(matches)} matches, ${cost:.2f}." + ("" if mode == "run" else " Preview only: nothing stored."))
 
 
 def store_matches(con, matches):
-    con.execute("delete from prospects where origin = 'findall'")
+    """Adds the matches of one run to those of earlier runs."""
     for c in matches:
         value = lambda key: str((c.get("output", {}).get(key) or {}).get("value") or "")
         cites = [x["url"] for b in c.get("basis") or [] for x in b.get("citations") or []]
@@ -367,8 +373,9 @@ def store_matches(con, matches):
                     (norm(c.get("url")), c["name"], value("country"), value("ecommerce_platform"), value("site_search_vendor"),
                      band(value("employees")), c.get("description") or "", cites[0] if cites else None, TODAY))
     # the segment is only used for fit, so it rides along in meta instead of a column of its own
-    con.execute("insert or replace into meta values ('findall_segments', ?)",
-                (json.dumps({norm(c.get("url")): str((c.get("output", {}).get("segment") or {}).get("value") or "") for c in matches}),))
+    segments = json.loads((con.execute("select value from meta where key = 'findall_segments'").fetchone() or ["{}"])[0])
+    segments.update({norm(c.get("url")): str((c.get("output", {}).get("segment") or {}).get("value") or "") for c in matches})
+    con.execute("insert or replace into meta values ('findall_segments', ?)", (json.dumps(segments),))
 
 
 # --- intent: events from the monitors of kind "intent" ---
@@ -533,6 +540,10 @@ def fixture():
               ecommerce_platform="Litium", site_search_vendor="", employees="400"),
         match("Lumi Koti", "https://lumikoti.example/fi", "Home and interior retailer.", country="Finland", segment="B2C",
               ecommerce_platform="Shopify", site_search_vendor="Klevu", employees="90"),
+    ][:1])
+    store_matches(con, [  # a second run adds to the first
+        match("Lumi Koti", "https://lumikoti.example/fi", "Home and interior retailer.", country="Finland", segment="B2C",
+              ecommerce_platform="Shopify", site_search_vendor="Klevu", employees="90"),
     ])
     con.executemany("insert into intent_events values (?,?,?,?,?,?,?,?,?)", [
         ("e1", "fjordline.example", "Fjordline Sport", "replatforming", TODAY, "Fjordline Sport moves its webshop to a new platform",
@@ -593,6 +604,7 @@ def plan():
     run = fixed + L["match_limit"] * (per_match + TASK_USD[L["enrich_processor"]])
     monthly = sum(30 * monitors.USD_PER_CHECK[m.get("processor", "base")] for m in CONFIG["intent"])
     assert run <= L["max_usd"], "signals.lookalike: the configured run costs more than max_usd"
+    assert "{markets}" in L["objective"] and "{markets}" in json.dumps(L["match_conditions"]), "signals.lookalike: say where with {markets}"
     for x in S["vendors"] + S["platforms"]:
         assert x["name"] and all(p == p.lower() and len(p) > 3 for p in x["patterns"]), x  # patterns are matched in lower case
     assert S["own"] in [v["name"] for v in S["vendors"]], "signals.own must be one of signals.vendors"
@@ -624,7 +636,8 @@ def main(argv):
     elif cmd == "profile":
         print(json.dumps(profile(connect()), indent=1, ensure_ascii=False))
     elif cmd == "lookalike" and arg in ("preview", "run"):
-        lookalike(connect(), arg, extra == "--yes")
+        option = lambda name: argv[argv.index(name) + 1] if name in argv[:-1] else None
+        lookalike(connect(), arg, "--yes" in argv, option("--country"), int(option("--limit") or 0))
     elif cmd == "intent":
         pull_intent(connect())
     elif cmd == "score":

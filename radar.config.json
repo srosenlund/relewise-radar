@@ -428,11 +428,12 @@
       "match_limit": 50,
       "enrich_processor": "core",
       "max_usd": 12,
-      "objective": "FindAll retailers, consumer brands and B2B wholesalers headquartered in Sweden, Norway or Finland that sell from their own online store with a large product catalogue",
+      "markets": "Sweden, Norway or Finland",
+      "objective": "FindAll retailers, consumer brands and B2B wholesalers headquartered in {markets} that sell from their own online store with a large product catalogue",
       "match_conditions": [
         {
           "name": "nordic_headquarters",
-          "description": "The company is headquartered in Sweden, Norway or Finland."
+          "description": "The company is headquartered in {markets}."
         },
         {
           "name": "own_online_store",
