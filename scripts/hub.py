@@ -161,7 +161,8 @@ def fetch(domain):
         for wait in WAITS:
             time.sleep(wait)
             try:
-                req = urllib.request.Request("https://" + host, headers={"User-Agent": "Mozilla/5.0 (compatible; signals-scan)"})
+                # A name with æ, ø or å is asked for in its xn-- form.
+                req = urllib.request.Request("https://" + host.encode("idna").decode(), headers={"User-Agent": "Mozilla/5.0 (compatible; signals-scan)"})
                 with urllib.request.urlopen(req, timeout=8) as r:
                     return r.read(800_000).decode("utf-8", errors="replace")
             except urllib.error.HTTPError as e:
@@ -183,8 +184,7 @@ def use_resolver(url):
         if not isinstance(host, str) or host == own or host.replace(".", "").isdigit() or ":" in host:
             return system(host, port, *args, **kwargs)  # already an address, or the resolver itself
         if host not in cache:
-            name = host.encode("idna").decode()  # a name with æ, ø or å is looked up in its xn-- form
-            req = urllib.request.Request(f"{url}?name={urllib.parse.quote(name)}&type=A", headers={"accept": "application/dns-json"})
+            req = urllib.request.Request(f"{url}?name={urllib.parse.quote(host)}&type=A", headers={"accept": "application/dns-json"})
             with urllib.request.urlopen(req, timeout=8) as r:
                 cache[host] = [a["data"] for a in json.load(r).get("Answer", []) if a["type"] == 1]
         if not cache[host]:
@@ -215,32 +215,35 @@ def scan(con, limit, retry=False):
     # A few sites in a hundred fail on their own. When most of the last 40 did, the network is the problem, not the sites.
     recent = collections.deque(maxlen=40)
     limited = 0
-    with concurrent.futures.ThreadPoolExecutor(3) as pool:
-        for i, (domain, html) in enumerate(zip(todo, pool.map(fetch, todo)), 1):
-            if html is LIMITED:  # not recorded, so the next scan reads it
-                limited += 1
-                if limited >= 10:
+    try:
+        with concurrent.futures.ThreadPoolExecutor(3) as pool:
+            for i, (domain, html) in enumerate(zip(todo, pool.map(fetch, todo)), 1):
+                if html is LIMITED:  # not recorded, so the next scan reads it
+                    limited += 1
+                    if limited >= 10:
+                        con.commit()
+                        pool.shutdown(cancel_futures=True)
+                        sys.exit(f"The sites keep answering 429 Too Many Requests, after {i} pages. Stopped; run scan again in an hour.")
+                    continue
+                record_scan(con, domain, html)
+                recent.append((domain, html is None))
+                if len(recent) == recent.maxlen and sum(failed for _, failed in recent) > recent.maxlen / 2:
+                    # Those failures say nothing about the sites, so they are forgotten and read again next time.
+                    con.executemany("delete from tech where source = 'signals_scan' and domain = ?", [(d,) for d, failed in recent if failed])
                     con.commit()
                     pool.shutdown(cancel_futures=True)
-                    sys.exit(f"The sites keep answering 429 Too Many Requests, after {i} pages. Stopped; run scan again in an hour.")
-                continue
-            record_scan(con, domain, html)
-            recent.append((domain, html is None))
-            if len(recent) == recent.maxlen and sum(failed for _, failed in recent) > recent.maxlen / 2:
-                # Those failures say nothing about the sites, so they are forgotten and read again next time.
-                con.executemany("delete from tech where source = 'signals_scan' and domain = ?", [(d,) for d, failed in recent if failed])
-                con.commit()
-                pool.shutdown(cancel_futures=True)
-                sys.exit(f"Most of the last {recent.maxlen} pages failed, after {i} pages. That is the network, not the sites. "
-                         "Stopped; run scan again later to continue.")
-            if i % 100 == 0:
-                con.commit()
-                print(f"  {i}/{len(todo)}")
-    con.commit()
-    ok = con.execute("select count(*) from tech where source = 'signals_scan' and category = '_scan' and value = 'ok'").fetchone()[0]
-    receipt(con, "scan", "Site scan", "Search vendor and platform seen in each home page's source", ok)
-    con.commit()
-    print(f"{ok} pages read in total." + (f" {limited} were rate-limited and are left for the next scan." if limited else ""))
+                    sys.exit(f"Most of the last {recent.maxlen} pages failed, after {i} pages. That is the network, not the sites. "
+                             "Stopped; run scan again later to continue.")
+                if i % 100 == 0:
+                    con.commit()
+                    print(f"  {i}/{len(todo)}")
+    finally:  # also when the scan stops early, so the receipt shows what was read
+        con.commit()
+        ok = con.execute("select count(*) from tech where source = 'signals_scan' and category = '_scan' and value = 'ok'").fetchone()[0]
+        receipt(con, "scan", "Site scan", "Search vendor and platform seen in each home page's source", ok)
+        con.commit()
+        print(f"{ok} pages read in total." + (f" {limited} were rate-limited and are left for the next scan." if limited else ""))
+
 
 
 def scanned(con, domain):
