@@ -38,6 +38,7 @@ python3 scripts/hub.py scan 2000               # 3. read home pages: customers f
 python3 scripts/hub.py profile                 # 4. what the customers have in common
 python3 scripts/hub.py lookalike preview       # 5. test the FindAll query on about ten candidates ($0.10 plus enrichment)
 python3 scripts/hub.py lookalike run           #    the real run. Billed, cannot be undone, asks first.
+python3 scripts/hub.py lookalike run --country Sweden --limit 20   # one market, fewer matches. Adds to earlier runs.
 python3 scripts/monitors.py sync               # 6. create the intent monitors (once)
 python3 scripts/hub.py intent                  #    copy their events into the hub
 python3 scripts/hub.py score                   # 7. fit and intent for every prospect
@@ -63,7 +64,7 @@ Extra columns are ignored. Rows in `tech.csv` whose category contains `contact` 
 
 **Profile.** For the customers that are in the dataset: the share on each platform, in each size band, traffic band and industry, and the technologies they share (categories listed in `signals.profile_tech`).
 
-**Lookalike.** One FindAll run. The objective and the match conditions are in `signals.lookalike`; your customers are sent as `exclude_list` so they are not returned. Each match is then enriched with country, segment, platform, search vendor and size.
+**Lookalike.** One FindAll run. The objective and the match conditions are in `signals.lookalike`; your customers and the matches of earlier runs are sent as `exclude_list` so they are not returned. `{markets}` in the objective and the conditions is `signals.lookalike.markets`, or the country given with `--country`. A generator finds a limited number of candidates per run, so a run per country finds more than one run for all of them. Each match is then enriched with country, segment, platform, search vendor and size.
 
 ```bash
 curl -X POST https://api.parallel.ai/v1beta/findall/runs \
