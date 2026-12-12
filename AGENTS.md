@@ -6,7 +6,7 @@
 - These cost money and are never part of a check: `monitors.py sync` and `trigger`, `research_run.py` without `--dry-run`, and `hub.py lookalike`. A research run or a FindAll run cannot be undone. Ask a human first.
 - `PARALLEL_API_KEY` is server-side only. Never import `lib/radar.ts` into a client component.
 - `prompts/private/` and `hub/` are git-ignored. Do not commit files from them. `hub/` holds real companies: nothing from it goes into the repository, a pull request or an issue. `data/signals.sample.json` is written by `hub.py export --sample` and contains invented companies only.
-- `/signals` shows real data only when `SIGNALS_PASSWORD` is set, and `proxy.ts` then locks it. Keep those two tied together. Link to `/signals` with a plain `<a>`, not `next/link`: a prefetch would make the browser ask for the password on the open page.
+- `/signals` shows real data only when `SIGNALS_PASSWORD` is set, and `proxy.ts` then locks it. Keep those two tied together. Link to `/signals` with a plain `<a>`, not `next/link`: a prefetch would be answered with the sign-in page. The sign-in is `app/signals/login/` (form), `app/signals/session/` (checks the password, sets the cookie) and `lib/session.ts`; those two addresses are the only ones under `/signals` that `proxy.ts` leaves open.
 - Monitors of kind `intent` are about prospects. `lib/radar.ts` and `monitors.py snapshot` leave them out; keep it that way.
 
 <!-- BEGIN:nextjs-agent-rules -->
