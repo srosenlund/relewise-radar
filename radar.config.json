@@ -203,6 +203,10 @@
         "patterns": [
           "apptus",
           "esales-api"
+        ],
+        "aliases": [
+          "voyado",
+          "apptus"
         ]
       },
       {

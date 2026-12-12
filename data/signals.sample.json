@@ -278,7 +278,7 @@
   {
    "key": "monitor",
    "name": "Parallel Monitor",
-   "gives": "Dated buying signals with a source link, checked daily",
+   "gives": "Dated buying signals with a source link, checked daily. The cost is per month.",
    "rows": 3,
    "cost_usd": 1.2,
    "run_at": "2026-12-12"

@@ -348,7 +348,7 @@ def pull_intent(con):
                          basis.get("confidence")))
             n += 1
     total = con.execute("select count(*) from intent_events").fetchone()[0]
-    receipt(con, "monitor", "Parallel Monitor", "Dated buying signals with a source link, checked daily", total,
+    receipt(con, "monitor", "Parallel Monitor", "Dated buying signals with a source link, checked daily. The cost is per month.", total,
             sum(30 * monitors.USD_PER_CHECK[m.get("processor", "base")] for m in CONFIG["intent"]))
     con.commit()
     print(f"{n} events read, {total} in the hub.")
@@ -405,14 +405,16 @@ def score(con):
     for r in con.execute("select * from prospects where origin = 'findall'").fetchall():
         ok, vendors, platforms = scanned(con, r["domain"])
         # The scan sees the page itself and wins; otherwise the vendors FindAll named, if they are ones the config knows.
-        vendors = vendors or [v["name"] for v in S["vendors"] if v["name"].lower() in (r["vendor"] or "").lower()]
+        named = (r["vendor"] or "").lower()
+        vendors = vendors or [v["name"] for v in S["vendors"] if any(a.lower() in named for a in [v["name"], *v.get("aliases", [])])]
         if S["own"] in vendors:
             con.execute("delete from prospects where domain = ?", (r["domain"],))  # already a customer
             continue
         i, reasons, rival = intent_of(con, r["domain"], vendors, False)
         if r["domain"].split(".")[0] in groups:
             reasons.append("Same group as a reference customer")
-        f = fit({"segment": segments.get(r["domain"]), "size": r["size"], "platform": (platforms or [r["platform"]])[0]}, p)
+        segment = segments.get(r["domain"])  # "Both" says nothing about which kind of customer it resembles
+        f = fit({"segment": None if segment == "Both" else segment, "size": r["size"], "platform": (platforms or [r["platform"]])[0]}, p)
         con.execute("update prospects set fit = ?, intent = ?, reasons = ?, vendor = ?, platform = ? where domain = ?",
                     (f, i, json.dumps(reasons or ["Matches the customer profile"]), rival, (platforms or [r["platform"]])[0], r["domain"]))
     con.commit()
@@ -500,7 +502,7 @@ def fixture():
     receipt(con, "customers", "Reference customers", "The companies the profile is built from", 3)
     receipt(con, "scan", "Site scan", "Search vendor and platform seen in each home page's source", 8)
     receipt(con, "findall", "Parallel FindAll", "Companies outside the dataset that match the customer profile", 2, 0.36)
-    receipt(con, "monitor", "Parallel Monitor", "Dated buying signals with a source link, checked daily", 3, 1.20)
+    receipt(con, "monitor", "Parallel Monitor", "Dated buying signals with a source link, checked daily. The cost is per month.", 3, 1.20)
     return con
 
 

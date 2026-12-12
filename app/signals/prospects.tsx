@@ -87,7 +87,7 @@ export function Prospects({ prospects }: { prospects: Prospect[] }) {
                 <td className="px-5 py-4">
                   <span className={`rounded-full px-3 py-1 text-[13px] font-bold ${LEVEL[p.level][1]}`}>{LEVEL[p.level][0]}</span>
                 </td>
-                <td className="max-w-xs px-5 py-4 text-[15px] text-muted">{p.reasons.join(". ")}</td>
+                <td className="max-w-xs px-5 py-4 text-[15px] text-muted">{p.reasons.map((r) => r.replace(/\.+$/, "")).join(". ")}</td>
               </tr>
             ))}
           </tbody>
