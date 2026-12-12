@@ -1,20 +1,15 @@
-import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
+import { COOKIE, same, sessionFor } from "@/lib/session";
 
-// Locks /signals with HTTP Basic Auth when SIGNALS_PASSWORD is set. Any user name is accepted; the password decides.
+// Locks /signals when SIGNALS_PASSWORD is set: without the session cookie the visitor is sent to the sign-in page.
 // Without the variable the page is open, and lib/signals.ts then only has sample data to show.
-const sha = (s: string) => createHash("sha256").update(s).digest();
+const OPEN = ["/signals/login", "/signals/session"]; // the sign-in form and the address it posts to
 
 export function proxy(request: NextRequest) {
   const password = process.env.SIGNALS_PASSWORD;
-  if (!password) return NextResponse.next();
-  const [scheme, encoded] = (request.headers.get("authorization") ?? "").split(" ");
-  const given = scheme === "Basic" && encoded ? Buffer.from(encoded, "base64").toString().split(":").slice(1).join(":") : "";
-  if (timingSafeEqual(sha(given), sha(password))) return NextResponse.next();
-  return new NextResponse("Sign in to see Signals.", {
-    status: 401,
-    headers: { "WWW-Authenticate": 'Basic realm="Relewise Radar Signals"' },
-  });
+  if (!password || OPEN.includes(request.nextUrl.pathname)) return NextResponse.next();
+  if (same(request.cookies.get(COOKIE)?.value ?? "", sessionFor(password))) return NextResponse.next();
+  return NextResponse.redirect(new URL("/signals/login", request.url));
 }
 
 export const config = { matcher: "/signals(.*)" };

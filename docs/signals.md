@@ -121,7 +121,7 @@ That one query is a market map: how many of the scanned shops run each search ve
 
 | Variable | What it is |
 | --- | --- |
-| `SIGNALS_PASSWORD` | The password for the page (HTTP Basic Auth in [`proxy.ts`](../proxy.ts); any user name). |
+| `SIGNALS_PASSWORD` | The password for the page. [`proxy.ts`](../proxy.ts) sends a visitor without a session to the sign-in page, `/signals/login`; the right password sets a cookie that lasts 30 days and stops working when the password changes. |
 | `SIGNALS_BLOB_URL` | The URL of `signals.json` in a private Vercel Blob store. |
 | `BLOB_READ_WRITE_TOKEN` | Added by Vercel when the store is connected to the project. |
 

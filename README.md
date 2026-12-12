@@ -246,7 +246,7 @@ scripts/
   parallel_api.py     the 20-line API client both use
 prompts/              one file per research task
 app/, lib/radar.ts    the web app
-app/signals/, lib/signals.ts, proxy.ts   the Signals page and its password
+app/signals/, lib/signals.ts, lib/session.ts, proxy.ts   the Signals page, its sign-in and its password
 .github/workflows/    the ci / gate check
 data/snapshot.json    saved events, shown when no API key is set
 data/signals.sample.json   invented companies for the Signals page
