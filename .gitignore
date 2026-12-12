@@ -46,3 +46,6 @@ next-env.d.ts
 /prompts/private/*
 !/prompts/private/.gitkeep
 __pycache__/
+
+# private data hub (never committed)
+/hub/

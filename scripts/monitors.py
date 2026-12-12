@@ -47,15 +47,31 @@ EVENT_SCHEMA = {
     },
 }
 
+# Intent monitors report buying signals about companies, so they also return the company's domain and their own categories.
+INTENT_SCHEMA = json.loads(json.dumps(EVENT_SCHEMA))
+INTENT_SCHEMA["json_schema"]["properties"] |= {
+    "domain": {"type": "string", "description": "The website domain of the company the event is mainly about, such as example.com. An empty string if unknown."},
+    "category": {
+        "type": "string",
+        "enum": ["replatforming", "new_leader", "vendor_switch", "expansion", "other"],
+        "description": "replatforming: new e-commerce platform, relaunch or agency. new_leader: a new e-commerce, digital, marketing or "
+        "technology lead. vendor_switch: choosing, replacing or tendering search or personalization. expansion: new markets, "
+        "marketplace, retail media or a new webshop. other: anything else.",
+    },
+}
+INTENT_SCHEMA["json_schema"]["required"].append("domain")
+
 
 def wanted():
-    """One monitor definition per competitor and per topic in the config."""
+    """One monitor definition per competitor, per topic and per intent query in the config."""
     d = CONFIG["defaults"]
     out = []
     for c in CONFIG["competitors"]:
         out.append({"kind": "competitor", "query": CONFIG["competitor_query"].format(**c), **d, **c})
     for t in CONFIG["topics"]:
         out.append({"kind": "topic", **d, **t})
+    for i in CONFIG.get("intent", []):
+        out.append({"kind": "intent", **d, **i})
     for m in out:
         assert 0 < len(m["key"]) <= 512, m  # metadata values: at most 512 characters
         assert m["processor"] in USD_PER_CHECK, m
@@ -117,7 +133,7 @@ def sync():
             "frequency": m["frequency"],
             "processor": m["processor"],
             # include_backfill: the first run also returns a sample of recent events, so the radar is not empty on day one.
-            "settings": {"query": m["query"], "output_schema": EVENT_SCHEMA, "include_backfill": True},
+            "settings": {"query": m["query"], "output_schema": INTENT_SCHEMA if m["kind"] == "intent" else EVENT_SCHEMA, "include_backfill": True},
             "metadata": {"radar": RADAR, "kind": m["kind"], "key": m["key"]},
         })
         print("created", m["key"], r["monitor_id"])
@@ -149,7 +165,8 @@ def main(argv):
                 call("POST", f"/v1/monitors/{m['monitor_id']}/cancel")
                 print("cancelled", key)
     elif cmd == "snapshot" and arg:
-        ms = list(mine().values())
+        # Intent events are about prospects and belong in the private hub (scripts/hub.py intent), never in the public snapshot.
+        ms = [m for m in mine().values() if (m.get("metadata") or {}).get("kind") != "intent"]
         snap = {"monitors": ms, "events": {m["monitor_id"]: [slim(e) for e in events(m["monitor_id"])] for m in ms}}
         pathlib.Path(arg).write_text(json.dumps(snap, indent=1, ensure_ascii=False) + "\n")
         print("wrote", arg, f"({len(ms)} monitors)")

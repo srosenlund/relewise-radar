@@ -1,11 +1,13 @@
 # Relewise Radar: notes for coding agents
 
 - `radar.config.json` is the single source for competitors, topics and queries. The Python scripts and the web app both read it.
-- Checks: `pnpm lint`, `pnpm build`, `python3 scripts/monitors.py plan`, `python3 scripts/research_run.py out --dry-run`. CI (`ci / gate`) runs the same four.
+- Checks: `pnpm lint`, `pnpm build`, `python3 scripts/monitors.py plan`, `python3 scripts/research_run.py out --dry-run`, `python3 scripts/hub.py selftest`, `python3 scripts/hub.py plan`. CI (`ci / gate`) runs the same six.
 - `scripts/` is standard-library Python only. Do not add packages.
-- These cost money and are never part of a check: `monitors.py sync` and `trigger`, and `research_run.py` without `--dry-run`. A research run cannot be cancelled. Ask a human first.
+- These cost money and are never part of a check: `monitors.py sync` and `trigger`, `research_run.py` without `--dry-run`, and `hub.py lookalike`. A research run or a FindAll run cannot be undone. Ask a human first.
 - `PARALLEL_API_KEY` is server-side only. Never import `lib/radar.ts` into a client component.
-- `prompts/private/` is git-ignored. Do not commit files from it.
+- `prompts/private/` and `hub/` are git-ignored. Do not commit files from them. `hub/` holds real companies: nothing from it goes into the repository, a pull request or an issue. `data/signals.sample.json` is written by `hub.py export --sample` and contains invented companies only.
+- `/signals` shows real data only when `SIGNALS_PASSWORD` is set, and `proxy.ts` then locks it. Keep those two tied together. Link to `/signals` with a plain `<a>`, not `next/link`: a prefetch would make the browser ask for the password on the open page.
+- Monitors of kind `intent` are about prospects. `lib/radar.ts` and `monitors.py snapshot` leave them out; keep it that way.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

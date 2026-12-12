@@ -119,8 +119,11 @@ function toSignal(m: RawMonitor, e: RawEvent, now: number): Signal | null {
 
 const RINGS = [7, 30, 90] as const; // days: this week, this month, this quarter
 
+// Intent monitors report on prospects. They feed the private Signals page (scripts/hub.py) and never this public one.
+const isPublic = (m: RawMonitor) => m.metadata?.radar === config.radar && m.metadata?.kind !== "intent";
+
 function build(raw: Raw, now: number, live: boolean) {
-  const monitors = raw.monitors.filter((m) => m.metadata?.radar === config.radar && m.status === "active");
+  const monitors = raw.monitors.filter((m) => isPublic(m) && m.status === "active");
   const signals = monitors
     .flatMap((m) => (raw.events[m.monitor_id] ?? []).map((e) => toSignal(m, e, now)))
     .filter((s): s is Signal => s !== null)
@@ -186,7 +189,7 @@ export async function getRadar(): Promise<Radar> {
   if (!process.env.PARALLEL_API_KEY) return build(snapshot as Raw, now, false);
   // ponytail: reads the first 1000 monitors and the 50 newest events of each; paginate with next_cursor if the radar outgrows that.
   const { monitors } = await api<{ monitors: RawMonitor[] }>("/v1/monitors?limit=1000");
-  const mine = monitors.filter((m) => m.metadata?.radar === config.radar);
+  const mine = monitors.filter(isPublic);
   const events = await Promise.all(
     mine.map((m) => api<{ events: RawEvent[] }>(`/v1/monitors/${m.monitor_id}/events?limit=50`)),
   );
