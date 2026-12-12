@@ -16,7 +16,7 @@ Standard library only.
 
 The hub file (hub/hub.sqlite) is private and git-ignored. A FindAll run is billed and cannot be undone.
 """
-import concurrent.futures, csv, datetime, json, pathlib, socket, sqlite3, sys, time, urllib.request
+import collections, concurrent.futures, csv, datetime, json, pathlib, socket, sqlite3, sys, time, urllib.error, urllib.parse, urllib.request
 
 import monitors
 from parallel_api import call
@@ -149,23 +149,49 @@ def record_scan(con, domain, html):
                     [(domain, c, v, TODAY) for c, v in rows])
 
 
+LIMITED = "limited"  # fetch's answer when a site keeps saying "429 Too Many Requests"
+WAITS = (0, 30, 120)  # seconds before each try of a page
+
+
 def fetch(domain):
+    """The home page's source, None if it cannot be read, or LIMITED.
+    Hosted platforms limit how fast one address may read their shops, across all shops (Shopify answers 429).
+    That says nothing about the site, so the page is asked for again after a pause."""
     for host in (domain, "www." + domain):
-        try:
-            req = urllib.request.Request("https://" + host, headers={"User-Agent": "Mozilla/5.0 (compatible; signals-scan)"})
-            with urllib.request.urlopen(req, timeout=8) as r:
-                return r.read(800_000).decode("utf-8", errors="replace")
-        except Exception:  # DNS failure, timeout, TLS error, 4xx/5xx: all mean "could not read the page"
-            continue
+        for wait in WAITS:
+            time.sleep(wait)
+            try:
+                # A name with æ, ø or å is asked for in its xn-- form.
+                req = urllib.request.Request("https://" + host.encode("idna").decode(), headers={"User-Agent": "Mozilla/5.0 (compatible; signals-scan)"})
+                with urllib.request.urlopen(req, timeout=8) as r:
+                    return r.read(800_000).decode("utf-8", errors="replace")
+            except urllib.error.HTTPError as e:
+                if e.code != 429:
+                    break
+            except Exception:  # DNS failure, timeout, TLS error: all mean "could not read the page"
+                break
+        else:
+            return LIMITED
     return None
 
 
-def online():
-    try:
-        socket.getaddrinfo("example.com", 443)
-        return True
-    except OSError:
-        return False
+def use_resolver(url):
+    """Send name lookups to a public DNS-over-HTTPS resolver instead of the local one, for the rest of this process.
+    A few thousand lookups in a row can take a home or office resolver down. A public resolver does not notice."""
+    system, own, cache = socket.getaddrinfo, urllib.parse.urlsplit(url).hostname, {}
+
+    def lookup(host, port, *args, **kwargs):
+        if not isinstance(host, str) or host == own or host.replace(".", "").isdigit() or ":" in host:
+            return system(host, port, *args, **kwargs)  # already an address, or the resolver itself
+        if host not in cache:
+            req = urllib.request.Request(f"{url}?name={urllib.parse.quote(host)}&type=A", headers={"accept": "application/dns-json"})
+            with urllib.request.urlopen(req, timeout=8) as r:
+                cache[host] = [a["data"] for a in json.load(r).get("Answer", []) if a["type"] == 1]
+        if not cache[host]:
+            raise socket.gaierror(socket.EAI_NONAME, "no address for " + host)
+        return [(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, "", (ip, port)) for ip in cache[host]]
+
+    socket.getaddrinfo = lookup
 
 
 def scan(con, limit, retry=False):
@@ -181,29 +207,43 @@ def scan(con, limit, retry=False):
           select domain, 2 + case traffic {order} else 99 end from domains)
         where domain not in (select domain from tech where source = 'signals_scan' and category = '_scan')
         group by domain order by min(rank), domain limit ?""", (limit,))]
-    print(f"Scanning {len(todo)} home pages, 3 at a time.")
+    if S.get("resolver"):
+        use_resolver(S["resolver"])
+    print(f"Scanning {len(todo)} home pages, 3 at a time. Name lookups: {S.get('resolver') or 'the local resolver'}.")
     # ponytail: only the first response is read, so a vendor loaded later by a tag manager, or called from the
     # server (headless set-ups), is not seen. "None found" is a lower bound. A headless browser would see more.
-    # Three at a time on purpose: many name lookups at once can take a home or office resolver down.
-    failed = []  # the unbroken run of failures up to now
-    with concurrent.futures.ThreadPoolExecutor(3) as pool:
-        for i, (domain, html) in enumerate(zip(todo, pool.map(fetch, todo)), 1):
-            record_scan(con, domain, html)
-            failed = failed + [domain] if html is None else []
-            if len(failed) >= 15 and not online():
-                # Those failures say nothing about the sites, so they are forgotten and read again next time.
-                con.executemany("delete from tech where source = 'signals_scan' and domain = ?", [(d,) for d in failed])
-                con.commit()
-                pool.shutdown(cancel_futures=True)
-                sys.exit(f"Name lookups stopped working after {i} pages. Stopped; run scan again later to continue.")
-            if i % 100 == 0:
-                con.commit()
-                print(f"  {i}/{len(todo)}")
-    con.commit()
-    ok = con.execute("select count(*) from tech where source = 'signals_scan' and category = '_scan' and value = 'ok'").fetchone()[0]
-    receipt(con, "scan", "Site scan", "Search vendor and platform seen in each home page's source", ok)
-    con.commit()
-    print(f"{ok} pages read in total.")
+    # A few sites in a hundred fail on their own. When most of the last 40 did, the network is the problem, not the sites.
+    recent = collections.deque(maxlen=40)
+    limited = 0
+    try:
+        with concurrent.futures.ThreadPoolExecutor(3) as pool:
+            for i, (domain, html) in enumerate(zip(todo, pool.map(fetch, todo)), 1):
+                if html is LIMITED:  # not recorded, so the next scan reads it
+                    limited += 1
+                    if limited >= 10:
+                        con.commit()
+                        pool.shutdown(cancel_futures=True)
+                        sys.exit(f"The sites keep answering 429 Too Many Requests, after {i} pages. Stopped; run scan again in an hour.")
+                    continue
+                record_scan(con, domain, html)
+                recent.append((domain, html is None))
+                if len(recent) == recent.maxlen and sum(failed for _, failed in recent) > recent.maxlen / 2:
+                    # Those failures say nothing about the sites, so they are forgotten and read again next time.
+                    con.executemany("delete from tech where source = 'signals_scan' and domain = ?", [(d,) for d, failed in recent if failed])
+                    con.commit()
+                    pool.shutdown(cancel_futures=True)
+                    sys.exit(f"Most of the last {recent.maxlen} pages failed, after {i} pages. That is the network, not the sites. "
+                             "Stopped; run scan again later to continue.")
+                if i % 100 == 0:
+                    con.commit()
+                    print(f"  {i}/{len(todo)}")
+    finally:  # also when the scan stops early, so the receipt shows what was read
+        con.commit()
+        ok = con.execute("select count(*) from tech where source = 'signals_scan' and category = '_scan' and value = 'ok'").fetchone()[0]
+        receipt(con, "scan", "Site scan", "Search vendor and platform seen in each home page's source", ok)
+        con.commit()
+        print(f"{ok} pages read in total." + (f" {limited} were rate-limited and are left for the next scan." if limited else ""))
+
 
 
 def scanned(con, domain):
@@ -251,13 +291,15 @@ def profile(con):
 
 
 def fit(attrs, p):
-    """0-100: how common the prospect's values are among the customers, averaged over the attributes it has.
-    The most common customer value of an attribute scores 100 for that attribute."""
+    """0-100: how common the prospect's values are among the customers, averaged over the attributes compared.
+    The most common customer value of an attribute scores 100 for that attribute. An unknown value scores 0, so a
+    prospect we know little about cannot outrank one we know well. A list of values scores their average."""
     scores = []
     for key, value in attrs.items():
         dist = dict(p.get(key) or [])
-        if dist and value and value != "Unknown":
-            scores.append(100 * dist.get(value, 0) / max(dist.values()))
+        if dist:
+            values = value if isinstance(value, list) else [value]
+            scores.append(sum(100 * dist.get(v, 0) / max(dist.values()) for v in values) / len(values))
     return round(sum(scores) / len(scores)) if scores else 0
 
 
@@ -413,8 +455,10 @@ def score(con):
         i, reasons, rival = intent_of(con, r["domain"], vendors, False)
         if r["domain"].split(".")[0] in groups:
             reasons.append("Same group as a reference customer")
-        segment = segments.get(r["domain"])  # "Both" says nothing about which kind of customer it resembles
-        f = fit({"segment": None if segment == "Both" else segment, "size": r["size"], "platform": (platforms or [r["platform"]])[0]}, p)
+        segment = segments.get(r["domain"])
+        platform = (platforms or [r["platform"]])[0]
+        f = fit({"segment": ["B2C", "B2B"] if segment == "Both" else segment, "size": r["size"],
+                 "platform": S.get("platform_aliases", {}).get(platform, platform)}, p)
         con.execute("update prospects set fit = ?, intent = ?, reasons = ?, vendor = ?, platform = ? where domain = ?",
                     (f, i, json.dumps(reasons or ["Matches the customer profile"]), rival, (platforms or [r["platform"]])[0], r["domain"]))
     con.commit()
@@ -510,6 +554,19 @@ def selftest():
     assert norm("https://www.Example.dk/shop") == "example.dk"
     assert [band(x) for x in ("3", "49", "250", None, "n/a")] == ["1-9", "10-49", "250+", "Unknown", "Unknown"]
     assert fingerprint("<script src='https://cdn.clerk.io/clerk.js'>")[0] == ["Clerk.io"]
+    global WAITS
+    WAITS, real, calls = (0, 0), urllib.request.urlopen, []
+
+    def busy(req, timeout=None):
+        calls.append(req.full_url)
+        raise urllib.error.HTTPError(req.full_url, 429 if "busy" in req.full_url else 403, "", {}, None)
+
+    urllib.request.urlopen = busy
+    try:
+        assert fetch("busy.example") is LIMITED and len(calls) == 2, "a 429 is asked again, then reported as limited"
+        assert fetch("closed.example") is None and len(calls) == 4, "another error is tried once per host name"
+    finally:
+        urllib.request.urlopen = real
     con = fixture()
     p = profile(con)
     assert (p["customers"], p["matched"], p["own_detected"]) == (3, 2, 2), p
@@ -523,6 +580,8 @@ def selftest():
     assert by["lumen.example"]["reasons"] == ["High traffic, no search vendor in the page source"], by["lumen.example"]
     assert by["bergstrand.example"]["origin"] == "findall" and by["bryggen.example"]["advertising_protected"] == 1
     assert by["lumikoti.example"]["vendor"] == "Klevu" and by["aalborg-tools.example"]["level"] == "hot"
+    assert by["lumikoti.example"]["fit"] == 100 and by["bergstrand.example"]["fit"] == 16, "unknown and unseen values score 0"
+    assert fit({"size": "250+", "segment": ["B2C", "B2B"], "platform": None}, {"size": [("250+", 50)], "segment": [("B2C", 60), ("B2B", 30)], "platform": [("X", 9)]}) == 58
     assert json.dumps(out) == json.dumps(export(con, sample=True)), "the export must be deterministic"
     assert "A Person" not in json.dumps(out)
     print("selftest ok")
