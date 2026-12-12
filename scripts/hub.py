@@ -313,8 +313,8 @@ def lookalike(con, mode, yes, country=None, limit=None):
     generator, limit = ("preview", 10) if mode == "preview" else (L["generator"], limit or L["match_limit"])
     fixed, per_match = FINDALL_USD[generator]
     most = fixed + limit * (per_match + TASK_USD[L["enrich_processor"]])
-    # Customers are not prospects, and the matches of earlier runs are already in the hub.
-    customers = con.execute("select name, domain from customers union select name, domain from prospects where origin = 'findall'").fetchall()
+    # Customers are not prospects, and the prospects found so far are already in the hub.
+    customers = con.execute("select name, domain from customers union select name, domain from prospects").fetchall()
     body = {
         "objective": L["objective"],
         "entity_type": "companies",
@@ -357,9 +357,10 @@ def lookalike(con, mode, yes, country=None, limit=None):
         print(f"  {c['name']:<32}{c.get('url', '')}")
     if mode == "run":
         store_matches(con, matches)
-        before = con.execute("select rows, cost_usd from sources where key = 'findall'").fetchone() or (0, 0)
+        before = con.execute("select cost_usd from sources where key = 'findall'").fetchone() or [0]
+        stored = con.execute("select count(*) from prospects where origin = 'findall'").fetchone()[0]  # two matches can share a domain
         receipt(con, "findall", "Parallel FindAll", "Companies outside the dataset that match the customer profile",
-                before[0] + len(matches), before[1] + cost)  # all runs together
+                stored, before[0] + cost)  # all runs together
         con.commit()
     print(f"{len(matches)} matches, ${cost:.2f}." + ("" if mode == "run" else " Preview only: nothing stored."))
 
