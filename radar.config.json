@@ -93,5 +93,346 @@
       "processor": "base",
       "query": "New analyst reports and rankings on commerce search, product discovery and personalization engines from Gartner, Forrester and IDC, such as Magic Quadrant, Wave and MarketScape publications and the vendors named in them"
     }
-  ]
+  ],
+  "intent": [
+    {
+      "key": "replatform",
+      "name": "Replatforming",
+      "processor": "base",
+      "query": "Retailers, consumer brands and B2B wholesalers in Denmark, Sweden, Norway or Finland announcing a new e-commerce platform, a webshop relaunch, a move to headless or composable commerce, or the choice of a new e-commerce agency or system integrator"
+    },
+    {
+      "key": "leaders",
+      "name": "New digital leaders",
+      "processor": "base",
+      "query": "Retailers, consumer brands and B2B wholesalers in Denmark, Sweden, Norway or Finland appointing a new head of e-commerce, chief digital officer, chief marketing officer or chief technology officer"
+    },
+    {
+      "key": "search",
+      "name": "Search and personalization",
+      "processor": "base",
+      "query": "Retailers, consumer brands and B2B wholesalers in Denmark, Sweden, Norway or Finland selecting, replacing or tendering site search, product recommendations, personalization or product discovery software, including public tenders and vendor announcements that name a new customer"
+    },
+    {
+      "key": "growth",
+      "name": "Expansion",
+      "processor": "base",
+      "query": "Retailers, consumer brands and B2B wholesalers in Denmark, Sweden, Norway or Finland launching a retail media network, a marketplace, a new B2B webshop, or opening their online store in new countries"
+    }
+  ],
+  "signals": {
+    "own": "Relewise",
+    "home_market": "Denmark",
+    "traffic_bands": [
+      "1%",
+      "2-5%",
+      "6-25%",
+      "26-50%",
+      "51-100%"
+    ],
+    "hub_prospects": 60,
+    "weights": {
+      "competitor": 40,
+      "event": 30,
+      "greenfield": 20
+    },
+    "profile_tech": [
+      "Marketing automation",
+      "email_marketing",
+      "Reviews",
+      "A/B Testing",
+      "Tag managers",
+      "Analytics",
+      "payment_provider"
+    ],
+    "vendors": [
+      {
+        "name": "Relewise",
+        "patterns": [
+          "relewise"
+        ]
+      },
+      {
+        "name": "Clerk.io",
+        "patterns": [
+          "clerk.io",
+          "clerk.js"
+        ]
+      },
+      {
+        "name": "Hello Retail",
+        "patterns": [
+          "helloretail",
+          "addwish"
+        ]
+      },
+      {
+        "name": "Algolia",
+        "patterns": [
+          "algolia"
+        ]
+      },
+      {
+        "name": "Klevu",
+        "patterns": [
+          "klevu"
+        ]
+      },
+      {
+        "name": "Doofinder",
+        "patterns": [
+          "doofinder"
+        ]
+      },
+      {
+        "name": "Nosto",
+        "patterns": [
+          "nosto.com",
+          "nostojs"
+        ]
+      },
+      {
+        "name": "Bloomreach",
+        "patterns": [
+          "bloomreach",
+          "exponea"
+        ]
+      },
+      {
+        "name": "Voyado Elevate",
+        "patterns": [
+          "apptus",
+          "esales-api"
+        ]
+      },
+      {
+        "name": "Raptor",
+        "patterns": [
+          "raptorsmartadvisor",
+          "raptorstatic",
+          "raptor-3."
+        ]
+      },
+      {
+        "name": "Findologic",
+        "patterns": [
+          "findologic"
+        ]
+      },
+      {
+        "name": "FactFinder",
+        "patterns": [
+          "fact-finder",
+          "factfinder"
+        ]
+      },
+      {
+        "name": "Constructor",
+        "patterns": [
+          "cnstrc.com"
+        ]
+      },
+      {
+        "name": "Coveo",
+        "patterns": [
+          "coveo"
+        ]
+      },
+      {
+        "name": "Athos Commerce",
+        "patterns": [
+          "searchspring",
+          "athoscommerce"
+        ]
+      },
+      {
+        "name": "Loop54",
+        "patterns": [
+          "loop54"
+        ]
+      },
+      {
+        "name": "Luigi's Box",
+        "patterns": [
+          "luigisbox"
+        ]
+      },
+      {
+        "name": "Searchanise",
+        "patterns": [
+          "searchanise"
+        ]
+      },
+      {
+        "name": "Boost Commerce",
+        "patterns": [
+          "boost-pfs",
+          "boostcommerce"
+        ]
+      },
+      {
+        "name": "Rebuy",
+        "patterns": [
+          "rebuyengine"
+        ]
+      },
+      {
+        "name": "Dynamic Yield",
+        "patterns": [
+          "dynamicyield"
+        ]
+      },
+      {
+        "name": "AddSearch",
+        "patterns": [
+          "addsearch"
+        ]
+      },
+      {
+        "name": "Lucidworks",
+        "patterns": [
+          "lucidworks"
+        ]
+      }
+    ],
+    "platforms": [
+      {
+        "name": "Shopify",
+        "patterns": [
+          "cdn.shopify.com"
+        ]
+      },
+      {
+        "name": "WooCommerce",
+        "patterns": [
+          "woocommerce"
+        ]
+      },
+      {
+        "name": "Magento",
+        "patterns": [
+          "magento",
+          "mage/cookies"
+        ]
+      },
+      {
+        "name": "Umbraco",
+        "patterns": [
+          "umbraco"
+        ]
+      },
+      {
+        "name": "Shopware",
+        "patterns": [
+          "shopware"
+        ]
+      },
+      {
+        "name": "commercetools",
+        "patterns": [
+          "commercetools"
+        ]
+      },
+      {
+        "name": "Salesforce Commerce Cloud",
+        "patterns": [
+          "demandware"
+        ]
+      },
+      {
+        "name": "SAP Commerce",
+        "patterns": [
+          "hybris"
+        ]
+      },
+      {
+        "name": "Optimizely Commerce",
+        "patterns": [
+          "episerver"
+        ]
+      },
+      {
+        "name": "Litium",
+        "patterns": [
+          "litium"
+        ]
+      },
+      {
+        "name": "Norce",
+        "patterns": [
+          "jetshop",
+          "norce.io"
+        ]
+      },
+      {
+        "name": "Centra",
+        "patterns": [
+          "centracdn"
+        ]
+      },
+      {
+        "name": "PrestaShop",
+        "patterns": [
+          "prestashop"
+        ]
+      },
+      {
+        "name": "BigCommerce",
+        "patterns": [
+          "bigcommerce"
+        ]
+      },
+      {
+        "name": "Dandomain",
+        "patterns": [
+          "dandomain"
+        ]
+      },
+      {
+        "name": "Abicart",
+        "patterns": [
+          "abicart"
+        ]
+      },
+      {
+        "name": "Quickbutik",
+        "patterns": [
+          "quickbutik"
+        ]
+      },
+      {
+        "name": "Mystore",
+        "patterns": [
+          "mystore.no"
+        ]
+      },
+      {
+        "name": "MyCashflow",
+        "patterns": [
+          "mycashflow"
+        ]
+      }
+    ],
+    "lookalike": {
+      "generator": "base",
+      "match_limit": 50,
+      "enrich_processor": "core",
+      "max_usd": 12,
+      "objective": "FindAll retailers, consumer brands and B2B wholesalers headquartered in Sweden, Norway or Finland that sell from their own online store with a large product catalogue",
+      "match_conditions": [
+        {
+          "name": "nordic_headquarters",
+          "description": "The company is headquartered in Sweden, Norway or Finland."
+        },
+        {
+          "name": "own_online_store",
+          "description": "The company sells physical products from its own online store, to consumers or to business customers, with a catalogue of roughly a thousand products or more. Marketplaces, agencies and software vendors do not match."
+        },
+        {
+          "name": "mid_size_or_larger",
+          "description": "The company has about 50 employees or more, or yearly revenue of about EUR 10 million or more."
+        }
+      ]
+    }
+  }
 }

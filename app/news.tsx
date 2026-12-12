@@ -17,7 +17,7 @@ const GROUPS: [string, (age: number | null) => boolean][] = [
   ["Earlier", (a) => a === null || a > 30],
 ];
 
-export function Signals({ signals }: { signals: Signal[] }) {
+export function News({ signals }: { signals: Signal[] }) {
   const [filter, setFilter] = useState<Filter>("All");
   const shown = signals.filter(FILTERS[filter]);
 
@@ -25,7 +25,7 @@ export function Signals({ signals }: { signals: Signal[] }) {
     <>
       <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <h2 className="text-4xl">
-          Signals<span className="text-pink">.</span>
+          News<span className="text-pink">.</span>
         </h2>
         <div className="inline-flex gap-1 self-start rounded-full bg-cream-light p-1.5 sm:self-auto">
           {(Object.keys(FILTERS) as Filter[]).map((f) => (

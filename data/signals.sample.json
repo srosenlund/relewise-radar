@@ -1,0 +1,296 @@
+{
+ "sample": true,
+ "updated": "2026-12-12",
+ "kpis": {
+  "customers": 3,
+  "companies": 9,
+  "scanned": 8,
+  "prospects": 8,
+  "active": 5
+ },
+ "profile": {
+  "customers": 3,
+  "matched": 2,
+  "own_detected": 2,
+  "segment": [
+   [
+    "B2C",
+    67
+   ],
+   [
+    "B2B",
+    33
+   ]
+  ],
+  "country": [
+   [
+    "Denmark",
+    100
+   ]
+  ],
+  "platform": [
+   [
+    "Shopify",
+    100
+   ]
+  ],
+  "traffic": [
+   [
+    "2-5%",
+    100
+   ]
+  ],
+  "size": [
+   [
+    "50-249",
+    100
+   ]
+  ],
+  "industry": [
+   [
+    "Furniture retail",
+    100
+   ]
+  ],
+  "tech": [
+   [
+    "Klaviyo",
+    100
+   ]
+  ]
+ },
+ "prospects": [
+  {
+   "domain": "fjordline.example",
+   "name": "Fjordline Sport",
+   "country": "Denmark",
+   "origin": "hub",
+   "platform": "Shopify",
+   "vendor": "Clerk.io",
+   "size": "50-249",
+   "fit": 75,
+   "intent": 70,
+   "reasons": [
+    "Runs Clerk.io",
+    "Signal: Fjordline Sport moves its webshop to a new platform"
+   ],
+   "description": "",
+   "source_url": null,
+   "advertising_protected": 0,
+   "observed_at": "2026-12-12",
+   "level": "hot"
+  },
+  {
+   "domain": "aalborg-tools.example",
+   "name": "Aalborg Tools",
+   "country": "Denmark",
+   "origin": "hub",
+   "platform": "Magento 2",
+   "vendor": "Algolia",
+   "size": "50-249",
+   "fit": 50,
+   "intent": 70,
+   "reasons": [
+    "Runs Algolia",
+    "Signal: Aalborg Tools appoints a new head of e-commerce"
+   ],
+   "description": "",
+   "source_url": null,
+   "advertising_protected": 0,
+   "observed_at": "2026-12-12",
+   "level": "hot"
+  },
+  {
+   "domain": "lumikoti.example",
+   "name": "Lumi Koti",
+   "country": "Finland",
+   "origin": "findall",
+   "platform": "Shopify",
+   "vendor": "Klevu",
+   "size": "50-249",
+   "fit": 100,
+   "intent": 40,
+   "reasons": [
+    "Runs Klevu"
+   ],
+   "description": "Home and interior retailer.",
+   "source_url": null,
+   "advertising_protected": 0,
+   "observed_at": "2026-12-12",
+   "level": "warm"
+  },
+  {
+   "domain": "solgaard.example",
+   "name": "Solgaard Have",
+   "country": "Denmark",
+   "origin": "hub",
+   "platform": "Shopify",
+   "vendor": "Doofinder",
+   "size": "50-249",
+   "fit": 75,
+   "intent": 40,
+   "reasons": [
+    "Runs Doofinder"
+   ],
+   "description": "",
+   "source_url": null,
+   "advertising_protected": 0,
+   "observed_at": "2026-12-12",
+   "level": "warm"
+  },
+  {
+   "domain": "bryggen.example",
+   "name": "Bryggen Vin",
+   "country": "Denmark",
+   "origin": "hub",
+   "platform": "WooCommerce",
+   "vendor": "Hello Retail",
+   "size": "1-9",
+   "fit": 0,
+   "intent": 40,
+   "reasons": [
+    "Runs Hello Retail"
+   ],
+   "description": "",
+   "source_url": null,
+   "advertising_protected": 1,
+   "observed_at": "2026-12-12",
+   "level": "warm"
+  },
+  {
+   "domain": "lumen.example",
+   "name": "Lumen Apotek",
+   "country": "Denmark",
+   "origin": "hub",
+   "platform": "Magento 2",
+   "vendor": "",
+   "size": "250+",
+   "fit": 0,
+   "intent": 20,
+   "reasons": [
+    "High traffic, no search vendor in the page source"
+   ],
+   "description": "",
+   "source_url": null,
+   "advertising_protected": 0,
+   "observed_at": "2026-12-12",
+   "level": "cold"
+  },
+  {
+   "domain": "havnenscykler.example",
+   "name": "Havnens Cykler",
+   "country": "Denmark",
+   "origin": "hub",
+   "platform": "Shopify",
+   "vendor": "",
+   "size": "10-49",
+   "fit": 25,
+   "intent": 0,
+   "reasons": [
+    "No signal yet"
+   ],
+   "description": "",
+   "source_url": null,
+   "advertising_protected": 0,
+   "observed_at": "2026-12-12",
+   "level": "cold"
+  },
+  {
+   "domain": "bergstrand.example",
+   "name": "Bergstrand Bygg",
+   "country": "Sweden",
+   "origin": "findall",
+   "platform": "Litium",
+   "vendor": "",
+   "size": "250+",
+   "fit": 16,
+   "intent": 0,
+   "reasons": [
+    "Matches the customer profile"
+   ],
+   "description": "Building supplies online.",
+   "source_url": null,
+   "advertising_protected": 0,
+   "observed_at": "2026-12-12",
+   "level": "cold"
+  }
+ ],
+ "events": [
+  {
+   "id": "e1",
+   "domain": "fjordline.example",
+   "company": "Fjordline Sport",
+   "type": "replatforming",
+   "date": "2026-12-12",
+   "headline": "Fjordline Sport moves its webshop to a new platform",
+   "summary": "The retailer has announced a replatforming project with go-live next year.",
+   "url": "https://news.example/fjordline",
+   "confidence": "high"
+  },
+  {
+   "id": "e2",
+   "domain": "aalborg-tools.example",
+   "company": "Aalborg Tools",
+   "type": "new_leader",
+   "date": "2026-12-12",
+   "headline": "Aalborg Tools appoints a new head of e-commerce",
+   "summary": "The wholesaler has hired a head of e-commerce to rebuild its B2B webshop.",
+   "url": "https://news.example/aalborg-tools",
+   "confidence": "medium"
+  },
+  {
+   "id": "e3",
+   "domain": "nordlys.example",
+   "company": "Nordlys Outdoor",
+   "type": "expansion",
+   "date": "2026-12-12",
+   "headline": "Nordlys Outdoor opens its online store in Sweden and Norway",
+   "summary": "The outdoor retailer now ships to two new countries from a shared catalogue.",
+   "url": "https://news.example/nordlys",
+   "confidence": "high"
+  }
+ ],
+ "sources": [
+  {
+   "key": "customers",
+   "name": "Reference customers",
+   "gives": "The companies the profile is built from",
+   "rows": 3,
+   "cost_usd": 0.0,
+   "run_at": "2026-12-12"
+  },
+  {
+   "key": "dataset",
+   "name": "Company dataset",
+   "gives": "Companies, their webshop domains and the tech measured on them",
+   "rows": 9,
+   "cost_usd": 0.0,
+   "run_at": "2026-12-12"
+  },
+  {
+   "key": "findall",
+   "name": "Parallel FindAll",
+   "gives": "Companies outside the dataset that match the customer profile",
+   "rows": 2,
+   "cost_usd": 0.36,
+   "run_at": "2026-12-12"
+  },
+  {
+   "key": "monitor",
+   "name": "Parallel Monitor",
+   "gives": "Dated buying signals with a source link, checked daily",
+   "rows": 3,
+   "cost_usd": 1.2,
+   "run_at": "2026-12-12"
+  },
+  {
+   "key": "scan",
+   "name": "Site scan",
+   "gives": "Search vendor and platform seen in each home page's source",
+   "rows": 8,
+   "cost_usd": 0.0,
+   "run_at": "2026-12-12"
+  }
+ ],
+ "notes": []
+}

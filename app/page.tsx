@@ -1,9 +1,8 @@
 import config from "@/radar.config.json";
 import { CATEGORIES, RINGS, getRadar, type Category, type Radar } from "@/lib/radar";
-import { Signals } from "./signals";
+import { News } from "./news";
+import { Kpi, card, label } from "./ui";
 
-const card = "rounded-2xl border border-ice bg-white shadow-card";
-const label = "text-[13px] font-bold";
 const TOPIC_TAG = ["bg-yellow", "bg-pink", "bg-green", "bg-cream"];
 
 export default async function Page() {
@@ -31,11 +30,15 @@ export default async function Page() {
             Relewise Radar
           </a>
           <nav className={`hidden items-center gap-8 text-[15px] font-bold text-muted md:flex`}>
-            {["Overview", "Competitors", "Market", "Signals", "Monitors"].map((s) => (
+            {["Overview", "Competitors", "Market", "News", "Monitors"].map((s) => (
               <a key={s} href={`#${s.toLowerCase()}`} className="transition-colors hover:text-blue">
                 {s}
               </a>
             ))}
+            {/* A plain link, not next/link: the page is behind a password, and a prefetch would make the browser ask for it here. */}
+            <a href="/signals" className="rounded-full bg-pink px-4 py-1.5 text-blue transition-opacity hover:opacity-80">
+              Signals
+            </a>
           </nav>
           <a
             href={`${config.repo}#readme`}
@@ -124,8 +127,8 @@ export default async function Page() {
           </div>
         </section>
 
-        <section id="signals" className="mx-auto max-w-7xl px-6 py-12">
-          <Signals signals={radar.signals} />
+        <section id="news" className="mx-auto max-w-7xl px-6 py-12">
+          <News signals={radar.signals} />
         </section>
 
         <section id="monitors" className="mx-auto max-w-7xl px-6 py-12">
@@ -171,18 +174,6 @@ export default async function Page() {
         </footer>
       </main>
     </>
-  );
-}
-
-function Kpi({ name, value, of }: { name: string; value: string | number; of?: number }) {
-  return (
-    <div className={`${card} p-6`}>
-      <dt className={`mb-2 text-muted ${label}`}>{name}</dt>
-      <dd className="text-3xl font-bold tabular-nums sm:text-4xl">
-        {value}
-        {of !== undefined && <span className="text-lg font-normal text-muted"> of {of}</span>}
-      </dd>
-    </div>
   );
 }
 
@@ -240,7 +231,7 @@ function RadarChart({ blips }: { blips: Radar["blips"] }) {
         </text>
       ))}
       {dots.map((d) => (
-        <a key={d.name} href={d.signal.url ?? "#signals"} target="_blank" rel="noopener noreferrer">
+        <a key={d.name} href={d.signal.url ?? "#news"} target="_blank" rel="noopener noreferrer">
           <title>{`${d.name}: ${d.signal.headline} (${d.signal.when})`}</title>
           {d.signal.ageDays === newest && <circle cx={d.x} cy={d.y} r={11} fill="#ffc0d7" fillOpacity={0.6} />}
           <circle cx={d.x} cy={d.y} r={5.5} fill={d.signal.ageDays === newest ? "#ffc0d7" : "#3764e4"} stroke="#3764e4" strokeWidth={2} />

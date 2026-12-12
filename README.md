@@ -1,9 +1,10 @@
 # Relewise Radar
 
-A worked example of using [Parallel](https://parallel.ai)'s web agents to keep an eye on competitors and a market. It has two parts:
+A worked example of using [Parallel](https://parallel.ai)'s web agents to keep an eye on competitors and a market. It has three parts:
 
 1. **Research run.** A script that starts several deep-research tasks at once and saves each as a sourced markdown report. It is the script behind a market overview made in November 2026.
 2. **Radar.** Sixteen always-on monitors (one per competitor, plus four market topics) and a small web app that shows what they find.
+3. **Signals.** A prospecting view: what your reference customers have in common, who else looks like them, and who shows signs of buying. It runs on a private data hub and sits behind a password.
 
 Live demo: **https://relewise-radar.vercel.app**
 
@@ -115,6 +116,30 @@ Write queries as plain sentences that say what you care about, not keyword lists
 
 The radar polls the API, which needs no extra infrastructure. If you would rather be pushed a message (Slack, email, a CRM), give a monitor a `webhook` when creating it; Parallel then calls your URL each time it finds something. See [Monitor webhooks](https://docs.parallel.ai/monitor-api/monitor-webhooks). This repository does not include a webhook receiver.
 
+## Part 3: Signals
+
+```bash
+python3 scripts/hub.py plan       # every step and what it costs. Free, no key.
+python3 scripts/hub.py selftest   # the whole pipeline on nine invented companies
+```
+
+Signals profiles your reference customers, finds companies that look like them (in a company dataset you hold, and on the web with Parallel FindAll), and ranks them by fit and by buying signals: a competitor's search running on their site, a replatforming or a new head of e-commerce in the news.
+
+| Command | What it does |
+| --- | --- |
+| `hub.py import <folder>` | Loads a company dataset (three CSV files) into the hub, one SQLite file. |
+| `hub.py customers <file.csv>` | Loads your reference customers. |
+| `hub.py scan [limit]` | Reads home pages and notes the search vendor and platform each shows. |
+| `hub.py profile` | What the customers have in common. |
+| `hub.py lookalike preview` / `run` | Finds similar companies with Parallel FindAll. Billed; asks first. |
+| `hub.py intent` | Copies events from the intent monitors into the hub. |
+| `hub.py score` | Fit and intent for every prospect, with the reasons. |
+| `hub.py export <file.json>` | Writes the extract the page `/signals` reads. |
+
+![The Signals page on sample data](docs/signals.png)
+
+The page at `/signals` shows the result. In this repository it shows invented companies; with real data it is locked with a password. The method, the file formats, the hub's tables and the set-up are in [docs/signals.md](docs/signals.md).
+
 ## How it is built
 
 ```mermaid
@@ -137,20 +162,20 @@ flowchart LR
 | --- | --- | --- |
 | **Parallel Monitor API** | Runs each monitor on its schedule, removes duplicates and keeps the events. It is the only backend. | `radar.config.json`, applied with `scripts/monitors.py sync` |
 | **Parallel Task API** | The one-off deep-research run. Not used by the web app. | `prompts/`, `scripts/research_run.py` |
-| **Next.js 16 on Vercel** | Renders the radar. One page, rendered on the server, styled with Tailwind CSS 4. | `app/`, `lib/radar.ts`, `next.config.ts` |
+| **Next.js 16 on Vercel** | Renders the radar and the Signals page on the server, styled with Tailwind CSS 4. | `app/`, `lib/radar.ts`, `lib/signals.ts`, `next.config.ts` |
 | **GitHub** | Source code and pull requests. | |
 | **GitHub Actions** | The `ci / gate` check on every pull request: lint, build, config check and a research dry run. It uses no secrets. | `.github/workflows/ci.yml` |
 | **Vercel Git integration** | Deploys `main` to production and every pull request to a preview URL. | Vercel project settings |
 
-There is exactly one secret, `PARALLEL_API_KEY`. The scripts read it from the shell; the web app reads it from an environment variable on Vercel.
+The radar has exactly one secret, `PARALLEL_API_KEY`. The scripts read it from the shell; the web app reads it from an environment variable on Vercel. The Signals page adds a password and a private file store, described in [docs/signals.md](docs/signals.md).
 
-What the set-up does not have: a database, a login, a cron job, a queue, a webhook receiver or analytics. Parallel holds the monitors and their events, so there is no state of our own to run or back up.
+What the radar does not have: a database, a login, a cron job, a queue, a webhook receiver or analytics. Parallel holds the monitors and their events, so there is no state of our own to run or back up. Signals keeps its state in one SQLite file on the machine that runs the scripts.
 
 ### What happens on a page view
 
 1. The browser asks Vercel for the page.
 2. On the server, `getRadar()` in [`lib/radar.ts`](lib/radar.ts) lists this radar's monitors and reads the 50 newest events of each from Parallel. The result is cached for five minutes, so most visits make no API call at all.
-3. The page ([`app/page.tsx`](app/page.tsx)) is rendered to HTML and sent. The API key stays on the server. The only JavaScript that runs in the browser is the filter on the signal list ([`app/signals.tsx`](app/signals.tsx)).
+3. The page ([`app/page.tsx`](app/page.tsx)) is rendered to HTML and sent. The API key stays on the server. The only JavaScript that runs in the browser is the filter on the news list ([`app/news.tsx`](app/news.tsx)).
 
 Without `PARALLEL_API_KEY`, step 2 reads `data/snapshot.json` instead and the top bar says "Snapshot data".
 
@@ -158,7 +183,7 @@ Without `PARALLEL_API_KEY`, step 2 reads `data/snapshot.json` instead and the to
 
 - **Radar chart:** one dot per competitor, placed by its latest signal. Distance from the centre is age (this week, this month, this quarter); the sector is the kind of news.
 - **Market:** the latest signal and a 90-day count for each topic.
-- **Signals:** the 60 newest findings with source link and confidence, filterable.
+- **News:** the 60 newest findings with source link and confidence, filterable.
 - **Monitors:** what is running and when it last ran.
 
 ## Setting it up from scratch
@@ -189,6 +214,7 @@ Optional:
 | Monitor check, `lite` | $0.003 | 12 competitors, daily: about $1.08 a month |
 | Monitor check, `base` | $0.010 | 4 topics, daily: about $1.20 a month |
 | Research task, `ultra2x` | $0.60 | 5 prompts: $3.00 per run |
+| Signals | see [docs/signals.md](docs/signals.md#what-it-costs) | about $3 for a FindAll run of 50, and $1.20 a month for 4 intent monitors |
 | Vercel | Hobby (free) is enough technically; Pro for company use | One small project |
 
 Prices are Parallel's list prices in December 2026; check [their pricing page](https://docs.parallel.ai/getting-started/pricing). `monitors.py plan` recalculates the monthly figure from your config.
@@ -216,11 +242,15 @@ radar.config.json     competitors, topics and queries: the one file to edit
 scripts/
   research_run.py     part 1: deep-research tasks
   monitors.py         part 2: create, list, read and cancel monitors
+  hub.py              part 3: the Signals data hub
   parallel_api.py     the 20-line API client both use
 prompts/              one file per research task
 app/, lib/radar.ts    the web app
+app/signals/, lib/signals.ts, proxy.ts   the Signals page and its password
 .github/workflows/    the ci / gate check
 data/snapshot.json    saved events, shown when no API key is set
+data/signals.sample.json   invented companies for the Signals page
+docs/signals.md       how Signals works and how to run it
 design/DESIGN.md      design tokens and how the design was made
 ```
 
@@ -229,7 +259,7 @@ design/DESIGN.md      design tokens and how the design was made
 - The web app reads the 50 newest events per monitor and up to 1000 monitors. Beyond that, add pagination in `lib/radar.ts`.
 - Categories and dates are assigned by the model and can be wrong. The source link is the authority.
 - Nothing is stored. The radar shows what the Parallel API returns, which is about the 300 latest runs per monitor.
-- There are no automated tests beyond CI's lint, build and config check.
+- There are no automated tests beyond CI's lint, build, config check and `hub.py selftest`.
 
 ## Licence
 
