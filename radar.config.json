@@ -130,6 +130,12 @@
       "26-50%",
       "51-100%"
     ],
+    "resolver": "https://dns.google/resolve",
+    "platform_aliases": {
+      "Custom": "Ikke-identificeret system",
+      "Magento": "Magento 2",
+      "Adobe Commerce": "Magento 2"
+    },
     "hub_prospects": 60,
     "weights": {
       "competitor": 40,
