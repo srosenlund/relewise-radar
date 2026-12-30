@@ -424,10 +424,10 @@
       }
     ],
     "lookalike": {
-      "generator": "base",
+      "generator": "core",
       "match_limit": 50,
       "enrich_processor": "core",
-      "max_usd": 12,
+      "max_usd": 20,
       "markets": "Sweden, Norway or Finland",
       "objective": "FindAll retailers, consumer brands and B2B wholesalers headquartered in {markets} that sell from their own online store with a large product catalogue",
       "match_conditions": [
@@ -437,7 +437,7 @@
         },
         {
           "name": "own_online_store",
-          "description": "The company sells physical products from its own online store, to consumers or to business customers, with a catalogue of roughly a thousand products or more. Marketplaces, agencies and software vendors do not match."
+          "description": "The company sells physical products from its own online store, to consumers or to business customers, with a catalogue of roughly a hundred products or more. Marketplaces, agencies and software vendors do not match."
         },
         {
           "name": "mid_size_or_larger",
