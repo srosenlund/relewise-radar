@@ -6,13 +6,9 @@ A worked example of using [Parallel](https://parallel.ai)'s web agents to keep a
 2. **Radar.** Sixteen always-on monitors (one per competitor, plus four market topics) and a small web app that shows what they find.
 3. **Signals.** A prospecting view: what your reference customers have in common, who else looks like them, and who shows signs of buying. It runs on a private data hub and sits behind a password.
 
-Live demo: **https://relewise-radar.vercel.app**
-
 ![The radar](docs/radar.png)
 
 Everything is driven by one file, [`radar.config.json`](radar.config.json). Change the competitors or topics there and both the scripts and the web app follow.
-
-> Unofficial demo. Not operated by Relewise. Signals are collected by a machine: follow the source link before acting on one.
 
 ## Quick start
 
@@ -218,22 +214,6 @@ Optional:
 | Vercel | Hobby (free) is enough technically; Pro for company use | One small project |
 
 Prices are Parallel's list prices in December 2026; check [their pricing page](https://docs.parallel.ai/getting-started/pricing). `monitors.py plan` recalculates the monthly figure from your config.
-
-## Taking this over
-
-The demo runs on Stefan Rosenlund's Parallel key and Vercel account. To run it as your own:
-
-1. Fork the repository, or ask for it to be transferred to your GitHub organisation.
-2. Create your own Parallel API key and run `python3 scripts/monitors.py sync`. This creates a fresh set of monitors on your account.
-3. Deploy to your own Vercel project with that key (see "Setting it up from scratch").
-4. Set `repo` in `radar.config.json` to your repository's URL. The page's GitHub links use it.
-5. Tell Stefan, so he can cancel the demo's monitors and remove the demo deployment.
-
-Things you will probably want to change:
-
-- **Name and tag.** `radar` in `radar.config.json` is the tag that marks which monitors belong to this radar.
-- **Font.** The app uses Archivo as an open stand-in for Relewise's brand font, Italian Plate No2 Expanded. With a licence, swap it in `app/layout.tsx`. Colours are in `app/globals.css`.
-- **Logo.** The header is a text wordmark; the Relewise logo is deliberately not in this repository.
 
 ## Layout
 
