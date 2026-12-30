@@ -135,6 +135,17 @@ To refresh the page, run `intent`, `score`, `export` and `vercel blob put` again
 
 Lines in `hub/notes.txt`, one per line, are shown under "Sources & setup" as terms of use. Use it for the conditions your dataset came with.
 
+## Automation
+
+The signals are refreshed automatically via GitHub Actions:
+
+- **Daily Refresh** (`signals-refresh.yml`): Runs daily at 04:00 UTC. It pulls buying signals from Parallel Monitor, re-scores prospects, and exports `signals.json` to Vercel Blob.
+- **Monthly Scan** (`signals-scan.yml`): Runs on the 1st of each month at 05:00 UTC. It re-scans the home pages of customers and prospects to detect vendor changes.
+
+Both workflows maintain a persistent `hub.sqlite` file in the private Vercel Blob store to allow for incremental updates and historical intent data.
+
+The workflows require `BLOB_READ_WRITE_TOKEN` and `PARALLEL_API_KEY` to be set as GitHub Secrets.
+
 ## What it costs
 
 | Step | Price | This setup |
@@ -151,4 +162,3 @@ Lines in `hub/notes.txt`, one per line, are shown under "Sources & setup" as ter
 - Fit compares a few attributes. It says "looks like our customers", not "will buy".
 - FindAll matches and their enrichment are found by a model. Each match has its sources in `hub/receipts/`; check before acting on one.
 - A company that is advertising-protected in the company register is marked "No direct marketing" on the page. The mark is a reminder, not a legal check.
-- The extract is refreshed by hand.
